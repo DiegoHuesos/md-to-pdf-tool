@@ -1,0 +1,13 @@
+{
+  "name": "md-to-pdf-tool",
+  "version": "1.0.0",
+  "description": "Convierte Markdown con diagramas Mermaid a PDF usando Chrome y puppeteer-core",
+  "type": "module",
+  "scripts": {
+    "convert": "node convert.mjs"
+  },
+  "dependencies": {
+    "marked": "^14.0.0",
+    "puppeteer-core": "^23.0.0"
+  }
+}
