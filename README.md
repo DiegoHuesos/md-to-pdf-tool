@@ -13,7 +13,7 @@ Works with the Chrome you already have installed — no heavy extra downloads.
 ## Requirements
 
 - **Node.js 18+**
-- **Google Chrome** installed in the standard location
+- **Google Chrome** installed locally (set `CHROME_PATH` for a custom location)
 
 ---
 
@@ -51,6 +51,10 @@ node convert.mjs report.md final-report.pdf
 node convert.mjs ../project/proposal.md ../project/proposal.pdf
 ```
 
+### Use as an agent skill
+
+Point your assistant at [the markdown-to-pdf skill](skills/markdown-to-pdf/SKILL.md), or register the `skills/markdown-to-pdf` directory with a skill runner that reads `SKILL.md`. The instructions use the same Node.js CLI as the terminal examples and work independently of the model or agent application. For example, ask it to “Convert `docs/report.md` to PDF and verify the local images and Mermaid diagrams.”
+
 ---
 
 ## How it works
@@ -78,10 +82,14 @@ file.md
 
 ## Changing the Chrome path
 
-If Chrome is not in the standard path, edit the line at the top of `convert.mjs`:
+The converter uses the standard Chrome installation for your platform by default. To select a different executable, set `CHROME_PATH` in the shell that runs the converter.
 
-```js
-const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+```powershell
+$env:CHROME_PATH = 'D:\Apps\Chrome\chrome.exe'
+```
+
+```sh
+export CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ```
 
 Common paths by operating system:

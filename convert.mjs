@@ -11,7 +11,7 @@
  *
  * Requisitos:
  *   - Node.js 18+
- *   - Google Chrome instalado (ver CHROME_PATH abajo)
+ *   - Google Chrome instalado (ruta opcional en la variable de entorno CHROME_PATH)
  *   - npm install  (instala marked y puppeteer-core)
  */
 
@@ -20,14 +20,6 @@ import { resolve, dirname, basename, extname } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { marked } from "marked";
 import puppeteer from "puppeteer-core";
-
-// ── Configuración ─────────────────────────────────────────────────────────────
-
-// Ruta a Chrome. Ajusta si está en otra ubicación.
-// Windows (default): "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
-// macOS:             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-// Linux:             "/usr/bin/google-chrome"
-const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 
 // ── Argumentos ────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -44,6 +36,12 @@ const PDF_FILE = args[1]
 
 if (!existsSync(MD_FILE)) {
   console.error("Archivo no encontrado:", MD_FILE);
+  process.exit(1);
+}
+
+const chromePath = process.env.CHROME_PATH;
+if (chromePath && !existsSync(chromePath)) {
+  console.error("No se encontró el ejecutable indicado en CHROME_PATH:", chromePath);
   process.exit(1);
 }
 
@@ -167,7 +165,7 @@ writeFileSync(htmlFile, html, "utf-8");
 // Abrir Chrome y generar el PDF.
 console.log("Abriendo Chrome...");
 const browser = await puppeteer.launch({
-  executablePath: CHROME_PATH,
+  ...(chromePath ? { executablePath: chromePath } : { channel: "chrome" }),
   headless: true,
   args: ["--no-sandbox", "--disable-setuid-sandbox"],
 });
