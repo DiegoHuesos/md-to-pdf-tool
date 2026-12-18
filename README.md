@@ -1,4 +1,4 @@
-# md-to-pdf-tool
+# node-markdown-to-pdf-tool
 
 Converts Markdown files to PDF, with full support for:
 - Tables
@@ -22,7 +22,8 @@ Works with the Chrome you already have installed — no heavy extra downloads.
 You only need to do this once:
 
 ```bash
-cd md-to-pdf-tool
+git clone https://github.com/DiegoHuesos/node-markdown-to-pdf-tool.git
+cd node-markdown-to-pdf-tool
 npm install
 ```
 
