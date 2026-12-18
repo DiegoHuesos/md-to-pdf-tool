@@ -17,7 +17,7 @@
 
 import { readFileSync, writeFileSync, unlinkSync, existsSync } from "fs";
 import { resolve, dirname, basename, extname } from "path";
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 import { marked } from "marked";
 import puppeteer from "puppeteer-core";
 
@@ -41,7 +41,6 @@ const MD_FILE  = resolve(args[0]);
 const PDF_FILE = args[1]
   ? resolve(args[1])
   : resolve(dirname(MD_FILE), basename(MD_FILE, extname(MD_FILE)) + ".pdf");
-const IMG_BASE = dirname(MD_FILE);
 
 if (!existsSync(MD_FILE)) {
   console.error("Archivo no encontrado:", MD_FILE);
@@ -50,24 +49,21 @@ if (!existsSync(MD_FILE)) {
 
 console.log("Procesando:", MD_FILE);
 
-// ── 1. Leer markdown ──────────────────────────────────────────────────────────
-let md = readFileSync(MD_FILE, "utf-8");
-
-// ── 2. Reescribir rutas de imágenes relativas a file:// absolutas ─────────────
-md = md.replace(/!\[([^\]]*)\]\((?!https?:\/\/|file:\/\/)([^)]+)\)/g, (_, alt, rel) => {
-  const abs = resolve(IMG_BASE, rel).replace(/\\/g, "/");
-  return `![${alt}](file:///${abs})`;
+// Resolver las imágenes desde el documento una vez que Marked reconoce su sintaxis.
+const md = readFileSync(MD_FILE, "utf-8");
+const documentUrl = pathToFileURL(MD_FILE);
+const body = marked.parse(md, {
+  walkTokens(token) {
+    if (token.type !== "image") return;
+    if (/^[a-z]:[/\\]/i.test(token.href)) {
+      token.href = pathToFileURL(token.href).href;
+    } else if (!/^[a-z][a-z\d+.-]*:/i.test(token.href)) {
+      token.href = new URL(token.href, documentUrl).href;
+    }
+  },
 });
 
-// ── 3. Extraer bloques mermaid antes de que marked los toque ──────────────────
-md = md.replace(/```mermaid\n([\s\S]*?)```/g, (_, code) => {
-  return `<div class="mermaid">${code.trim()}</div>`;
-});
-
-// ── 4. Convertir markdown → HTML ─────────────────────────────────────────────
-const body = marked.parse(md);
-
-// ── 5. Armar página HTML completa ─────────────────────────────────────────────
+// Armar la página HTML completa.
 const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -154,6 +150,12 @@ const html = `<!DOCTYPE html>
 <body>
 ${body}
 <script>
+  for (const code of document.querySelectorAll("pre > code.language-mermaid")) {
+    const diagram = document.createElement("div");
+    diagram.className = "mermaid";
+    diagram.textContent = code.textContent.trimEnd();
+    code.parentElement.replaceWith(diagram);
+  }
   mermaid.initialize({ startOnLoad: true, theme: "default", securityLevel: "loose" });
 </script>
 </body>
@@ -162,7 +164,7 @@ ${body}
 const htmlFile = resolve(__dirname, "_temp_render.html");
 writeFileSync(htmlFile, html, "utf-8");
 
-// ── 6. Abrir Chrome y generar PDF ─────────────────────────────────────────────
+// Abrir Chrome y generar el PDF.
 console.log("Abriendo Chrome...");
 const browser = await puppeteer.launch({
   executablePath: CHROME_PATH,
@@ -171,7 +173,7 @@ const browser = await puppeteer.launch({
 });
 
 const page = await browser.newPage();
-await page.goto(`file:///${htmlFile.replace(/\\/g, "/")}`, { waitUntil: "networkidle0" });
+await page.goto(pathToFileURL(htmlFile).href, { waitUntil: "networkidle0" });
 
 // Esperar a que mermaid termine de renderizar todos los diagramas
 await page.waitForFunction(() => {

@@ -58,13 +58,12 @@ node convert.mjs ../project/proposal.md ../project/proposal.pdf
 file.md
     │
     ├─ marked ──────────────────────► HTML
-    │   └─ relative images → absolute file://
-    │   └─ ```mermaid``` → <div class="mermaid">
+    │   └─ resolve image URLs relative to the Markdown file
     │
     ├─ HTML + mermaid.js (CDN)
     │
     └─ puppeteer-core (Chrome headless)
-        ├─ waits for Mermaid to render SVGs
+        ├─ renders Mermaid code blocks as SVGs (LF or CRLF)
         └─ prints A4 PDF with margins and styles
 ```
 
@@ -97,12 +96,12 @@ Common paths by operating system:
 
 ## Images in Markdown
 
-Images with **relative** paths are automatically resolved from the `.md` file's folder:
+Relative image paths resolve from the Markdown file's folder. Wrap a path containing spaces in angle brackets:
 
 ```markdown
-![Description](images/photo.png)         ✅ works
-![Description](../other/image.jpg)       ✅ works
-![Description](https://example.com/img) ✅ works (external URL)
+![Photo](images/photo.png)
+![Temperature plot](<field notes/temperature plot.png>)
+![Photo from another folder](../other/image.jpg)
 ```
 
 ---
