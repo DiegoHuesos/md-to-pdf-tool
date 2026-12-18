@@ -1,2 +1,3 @@
 node_modules/
 *.pdf
+!examples/field-notes.pdf

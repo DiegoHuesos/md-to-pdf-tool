@@ -1,12 +1,14 @@
-# node-markdown-to-pdf-tool
+# Markdown to PDF — Node.js Tool & Agent Skill
 
-Converts Markdown files to PDF, with full support for:
-- Tables
-- Local images
-- Code blocks
-- **Mermaid** diagrams (flowcharts, sequences, etc.)
+Run the command-line tool to convert Markdown into a PDF with tables, local images, code blocks and Mermaid diagrams. The [agent skill](skills/markdown-to-pdf/SKILL.md) shows an assistant how to run the same converter and check the finished pages.
 
-Works with the Chrome you already have installed — no heavy extra downloads.
+## Example
+
+| Markdown source | Generated PDF |
+| --- | --- |
+| [![Markdown source showing the temperature table, local image reference, code and Mermaid diagram](examples/markdown-preview.png)](examples/field-notes.md) | [![Rendered PDF showing the readings, temperature plot, code and three connected workflow steps](examples/pdf-preview.png)](examples/field-notes.pdf) |
+
+[View the Markdown](examples/field-notes.md) · [Open the sample PDF](examples/field-notes.pdf)
 
 ---
 
@@ -22,8 +24,8 @@ Works with the Chrome you already have installed — no heavy extra downloads.
 You only need to do this once:
 
 ```bash
-git clone https://github.com/DiegoHuesos/node-markdown-to-pdf-tool.git
-cd node-markdown-to-pdf-tool
+git clone https://github.com/DiegoHuesos/node-markdown-to-pdf-tool-and-skill.git
+cd node-markdown-to-pdf-tool-and-skill
 npm install
 ```
 
@@ -41,6 +43,9 @@ node convert.mjs <file.md> <output.pdf>
 ### Examples
 
 ```bash
+# Rebuild the sample shown above
+node convert.mjs examples/field-notes.md
+
 # Generates "document.pdf" in the same folder as the .md file
 node convert.mjs document.md
 
@@ -82,7 +87,7 @@ file.md
 
 ## Changing the Chrome path
 
-The converter uses the standard Chrome installation for your platform by default. To select a different executable, set `CHROME_PATH` in the shell that runs the converter.
+`CHROME_PATH` is an optional environment variable that tells the converter which browser executable to launch when printing the PDF. If Chrome is installed in its usual location, leave it unset. If you installed Chrome somewhere else, set it to the full path to the executable in the terminal where you run the converter.
 
 ```powershell
 $env:CHROME_PATH = 'D:\Apps\Chrome\chrome.exe'
